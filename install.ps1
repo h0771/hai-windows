@@ -31,7 +31,7 @@ Get-Checked 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e95
 
 Write-Host '3/3 Building Hai'
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-& "$net\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize "/lib:$net\WPF" /r:WindowsBase.dll /r:PresentationCore.dll /r:PresentationFramework.dll /r:System.Xaml.dll "/out:$here\Hai.exe" "$here\Hai.cs"
+& "$net\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize "/lib:$net\WPF" /r:WindowsBase.dll /r:PresentationCore.dll /r:PresentationFramework.dll /r:System.Xaml.dll /r:System.Runtime.dll /r:System.Runtime.InteropServices.WindowsRuntime.dll "/r:$env:WINDIR\System32\WinMetadata\Windows.Foundation.winmd" "/r:$env:WINDIR\System32\WinMetadata\Windows.Media.winmd" "/out:$here\Hai.exe" "$here\Hai.cs"
 if ($LASTEXITCODE) { throw 'Building failed.' }
 $test = Start-Process "$here\Hai.exe" '--test' -Wait -PassThru -WindowStyle Hidden
 if ($test.ExitCode) { throw 'The self-test failed.' }

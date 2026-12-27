@@ -15,6 +15,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Microsoft.Win32;
+using Windows.Foundation;
+using Windows.Media.Control;
+using Point = System.Windows.Point;
 using System.Windows.Shapes;
 
 class App { public string Name; public string Id; }
@@ -23,7 +27,7 @@ class Order { public string Do; public string Text = ""; }
 /// What the words mean. No Windows calls here, so --test covers it.
 static class Words
 {
-    public const string Hint = "أوامر للحاسبة: افتح كروم، سد البرنامج، صغّر، كبّر، بدّل النافذة، انزل، اصعد، ارجع، حدّث الصفحة، وقف الفيديو، شغل الفيديو، علّي الصوت، نصّي الصوت، اكتب شلونك.";
+    public const string Hint = "أوامر للحاسبة: هاي هاي، افتح كروم، سد البرنامج، صغّر، كبّر، بدّل النافذة، انزل، اصعد، ارجع، حدّث الصفحة، وقف الفيديو، شغل الفيديو، علّي الصوت، نصّي الصوت، اكتب شلونك.";
 
     // nothing here deletes, sends, or turns the computer off
     static readonly Dictionary<string, string[]> orders = new Dictionary<string, string[]> {
@@ -35,12 +39,14 @@ static class Words
         { "down", new[] { "انزل", "نزل", "انزل جوه" } },
         { "up", new[] { "اصعد", "صعد", "اصعد فوك" } },
         { "back", new[] { "ارجع", "رجوع", "الصفحة السابقة" } },
-        { "refresh", new[] { "حدث الصفحة", "تحديث", "حدث" } },
-        { "play", new[] { "وقف الفيديو", "شغل الفيديو", "وقف الاغنية", "شغل الاغنية", "شغل", "كمل الفيديو" } },
+        { "refresh", new[] { "حدث الصفحة", "تحديث الصفحة", "تحديث" } },
+        { "pause", new[] { "وقف الفيديو", "وقف الاغنية", "وقف المقطع" } },
+        { "play", new[] { "شغل الفيديو", "شغل الاغنية", "شغل المقطع", "شغل", "كمل الفيديو" } },
         { "louder", new[] { "علي الصوت", "ارفع الصوت", "صعد الصوت" } },
         { "quieter", new[] { "نصي الصوت", "نزل الصوت", "خفض الصوت" } },
         { "mute", new[] { "اكتم الصوت", "سد الصوت", "طفي الصوت" } },
-        { "stop", new[] { "وقف", "كافي", "خلص", "لا تسمع", "سد المايك" } },
+        { "stop", new[] { "وقف", "كافي", "خلص" } },
+        { "off", new[] { "سد المايك", "طفي المايك", "لا تسمع", "لا تسمعني" } },
     };
     // sound like the ones above and must not become them
     static readonly string[] never = { "حذف", "احذف", "امسح", "ارسل", "دز", "اتصل", "نعم", "سد", "افتح", "اطفي الحاسبة", "طفي الحاسبة", "سد الحاسبة" };
@@ -80,6 +86,10 @@ static class Words
     static bool Near(string heard, string want) { return Distance(heard, want) <= want.Length / 4; }
 
     static readonly Regex write = new Regex(@"^\s*[اأإ]?كتب(?:ي|لي)?(?:[\s:،,.]+(.*))?$", RegexOptions.Singleline);
+
+    static readonly Regex wake = new Regex(@"(?:^|.*[\s،,.!؟])(?:هاي|هي|يا|هلو)[\s،,.!]+هاي(?:[\s،,.!؟]+(.*))?$", RegexOptions.Singleline);
+    /// What follows "هاي هاي", empty if nothing does, null if it was not said.
+    public static string AfterWake(string said) { var m = wake.Match(said); return m.Success ? m.Groups[1].Value.Trim() : null; }
 
     /// Null when it is not a command we know.
     public static Order Understand(string said, List<App> apps)
@@ -121,10 +131,10 @@ static class Words
     {
         var apps = new List<App> { new App { Name = "Uninstall Google Chrome", Id = "bad" }, new App { Name = "Google Chrome", Id = "chrome" }, new App { Name = "الحاسبة", Id = "calc" }, new App { Name = "Steam", Id = "steam" } };
         var cases = new[] {
-            "انزل.=down", "أصعد=up", "أرجع=back", "حديث الصفحه=refresh", "وقف الفيديو=play", "وقف=stop", "سد البرنامج=close", "صغّر=minimize", "كبّر=maximize",
+            "انزل.=down", "أصعد=up", "أرجع=back", "حديث الصفحه=refresh", "وقف الفيديو=pause", "شغل الفيديو=play", "وقف=stop", "سد المايك=off", "سد المايكروسوفت=", "سد البرنامج=close", "صغّر=minimize", "كبّر=maximize",
             "بدّل النافذة=switch", "علّي الصوت=louder", "نصّي الصوت=quieter", "افتح كروم=open:chrome", "افتح الكروم=open:chrome", "افتح الحاسبة=open:calc", "افتح steam=open:steam",
             "اكتب شلونك اليوم؟=write:شلونك اليوم؟", "اكتب سطر\nثاني=write:سطر ثاني",
-            "حذف=", "ارسل=", "احذف الملف=", "اطفي الحاسبة=", "سد الحاسبة=", "افتح=", "اكتب=", "شكرا للمشاهدة=", "=", "افتح برنامج ما موجود=",
+            "حذف=", "حدث=", "ارسل=", "احذف الملف=", "اطفي الحاسبة=", "سد الحاسبة=", "افتح=", "اكتب=", "شكرا للمشاهدة=", "=", "افتح برنامج ما موجود=",
         };
         int bad = 0;
         foreach (var c in cases)
@@ -134,6 +144,8 @@ static class Words
             var got = o == null ? "" : o.Text == "" ? o.Do : o.Do + ":" + o.Text;
             if (got != c.Substring(at + 1)) { bad++; Program.Print("FAIL " + c + " -> " + got); }
         }
+        foreach (var c in new[] { "هاي هاي=", "هاي، هاي! افتح كروم=افتح كروم", "كلام قبلها هاي هاي انزل=انزل", "هاي شلونك=-", "افتح كروم=-", "هاي=-" })
+            if ((AfterWake(c.Split('=')[0]) ?? "-") != c.Split('=')[1]) { bad++; Program.Print("FAIL wake " + c); }
         Program.Print(bad == 0 ? "ok " + cases.Length : bad + " failed");
         return bad;
     }
@@ -184,11 +196,36 @@ static class Pc
             case "up": ok = Press(0x21); break;
             case "back": ok = Press(0x12, 0x25); break;
             case "refresh": ok = Press(0x74); break;
-            case "play": ok = Press(0xB3); break; // shortcut: one key for play and pause, so it flips whatever is on now
+            case "pause": case "play": return Media(o.Do == "play");
             case "mute": ok = Press(0xAD); break;
             case "louder": case "quieter": for (int i = 0; i < 5; i++) ok &= Press((ushort)(o.Do == "louder" ? 0xAF : 0xAE)); break;
         }
         return ok ? "تم ✓" : null;
+    }
+
+    /// Real pause and play, not the keyboard's single key that flips between them.
+    static string Media(bool play)
+    {
+        var manager = Wait(GlobalSystemMediaTransportControlsSessionManager.RequestAsync());
+        const GlobalSystemMediaTransportControlsSessionPlaybackStatus on = GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+        var playing = manager.GetSessions().Where(m => m.GetPlaybackInfo().PlaybackStatus == on).ToList();
+        if (!play)
+        {
+            if (playing.Count == 0) return "ماكو شي شغال";
+            bool ok = true;
+            foreach (var m in playing) ok &= Wait(m.TryPauseAsync());
+            return ok ? "وگفته" : null;
+        }
+        if (playing.Count > 0) return "هو شغال";
+        var last = manager.GetCurrentSession();
+        return last == null ? "ماكو شي أشغّله" : Wait(last.TryPlayAsync()) ? "شغّلته" : null;
+    }
+
+    static T Wait<T>(IAsyncOperation<T> work)
+    {
+        for (int i = 0; work.Status == AsyncStatus.Started && i < 300; i++) Thread.Sleep(10);
+        if (work.Status != AsyncStatus.Completed) throw new InvalidOperationException("media control: " + work.Status);
+        return work.GetResults();
     }
 
     public static List<App> Apps()
@@ -222,7 +259,7 @@ class Microphone : IDisposable
     [DllImport("winmm.dll")] static extern int waveInReset(IntPtr h);
     [DllImport("winmm.dll")] static extern int waveInClose(IntPtr h);
 
-    const int Bytes = 3200, Count = 8;
+    const int Bytes = 3200, Count = 40; // four seconds, so what is said while the engine works is not lost
     static readonly int size = Marshal.SizeOf(typeof(Header));
     readonly AutoResetEvent ready = new AutoResetEvent(false);
     readonly IntPtr[] headers = new IntPtr[Count];
@@ -363,7 +400,8 @@ class Face : Window
     readonly TextBlock text = new TextBlock { Foreground = Brushes.White, FontSize = 16, TextWrapping = TextWrapping.Wrap, MaxWidth = 260, FlowDirection = FlowDirection.RightToLeft };
     readonly Border bubble; readonly Ellipse body;
     readonly List<App> apps = new List<App>();
-    Engine engine; volatile bool listening; int session;
+    const int Off = 0, Waiting = 1, Listening = 2; // Waiting: the microphone is on, but only "هاي هاي" counts
+    Engine engine; volatile int state; volatile int since; volatile int session; volatile bool wake; bool locked;
     Point down; bool dragged;
 
     public Face()
@@ -389,10 +427,15 @@ class Face : Window
 
         var menu = new ContextMenu { FlowDirection = FlowDirection.RightToLeft };
         var help = new MenuItem { Header = "شنو أگدر أگول؟" };
-        help.Click += delegate { MessageBox.Show("افتح كروم (أو أي برنامج)\nسد البرنامج، صغّر، كبّر، بدّل النافذة، سطح المكتب\nانزل، اصعد، ارجع، حدّث الصفحة\nوقف الفيديو، شغل الفيديو\nعلّي الصوت، نصّي الصوت، اكتم الصوت\nاكتب … (وينكتب بالمكان المفتوح)\nوقف (حتى يبطّل يسمع)\n\nالبداية: اضغط الوجه أو Ctrl+Alt+H", "Hai", MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.OK, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign); };
+        help.Click += delegate { MessageBox.Show("افتح كروم (أو أي برنامج)\nسد البرنامج، صغّر، كبّر، بدّل النافذة، سطح المكتب\nانزل، اصعد، ارجع، حدّث الصفحة\nوقف الفيديو، شغل الفيديو\nعلّي الصوت، نصّي الصوت، اكتم الصوت\nاكتب … (وينكتب بالمكان المفتوح)\nوقف (حتى يخلص)، سد المايك (حتى يبطّل يسمع نهائياً)\n\nالبداية: اضغط الوجه أو Ctrl+Alt+H، أو گول «هاي هاي» إذا مفعّلها", "Hai", MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.OK, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign); };
         var exit = new MenuItem { Header = "خروج" };
         exit.Click += delegate { Close(); };
-        menu.Items.Add(help); menu.Items.Add(exit);
+        var touchFree = new MenuItem { Header = "اسمعني من أگول «هاي هاي»", IsCheckable = true };
+        touchFree.Click += delegate { SetWake(touchFree.IsChecked); };
+        var startup = new MenuItem { Header = "اشتغل ويا الويندوز", IsCheckable = true };
+        startup.Click += delegate { Settings.Startup = startup.IsChecked; };
+        menu.Opened += delegate { touchFree.IsChecked = wake; startup.IsChecked = Settings.Startup; };
+        menu.Items.Add(touchFree); menu.Items.Add(startup); menu.Items.Add(help); menu.Items.Add(exit);
         ContextMenu = menu;
 
         face.MouseLeftButtonDown += (s, e) => { down = e.GetPosition(this); dragged = false; face.CaptureMouse(); };
@@ -405,7 +448,13 @@ class Face : Window
         };
         face.MouseLeftButtonUp += delegate { face.ReleaseMouseCapture(); if (!dragged) Toggle(); };
         SizeChanged += (s, e) => { if (e.PreviousSize.Width > 0) Left -= e.NewSize.Width - e.PreviousSize.Width; }; // the bubble grows to the left, the face stays
-        Closed += delegate { listening = false; if (engine != null) engine.Dispose(); };
+        SessionSwitchEventHandler onSwitch = (s, e) => Dispatcher.BeginInvoke(new Action(() => // never listen behind a locked screen
+        {
+            if (e.Reason == SessionSwitchReason.SessionLock) { locked = true; Go(Off); }
+            else if (e.Reason == SessionSwitchReason.SessionUnlock) { locked = false; Go(wake ? Waiting : Off); }
+        }));
+        SystemEvents.SessionSwitch += onSwitch;
+        Closed += delegate { SystemEvents.SessionSwitch -= onSwitch; state = Off; if (engine != null) engine.Dispose(); };
         SourceInitialized += delegate
         {
             var h = new WindowInteropHelper(this).Handle;
@@ -436,48 +485,116 @@ class Face : Window
         {
             apps.AddRange(Pc.Apps());
             engine = new Engine(AppDomain.CurrentDomain.BaseDirectory);
-            Say("جاهز. اضغط الوجه أو Ctrl+Alt+H");
+            Dispatcher.Invoke(new Action(Ready));
         }
         catch (Exception e) { Program.Log(e.ToString()); Say("ما گدرت أشتغل. أعد التثبيت بملف install.ps1"); }
     }
 
+    void Ready()
+    {
+        if (Settings.Wake == null)
+        {
+            bool yes = MessageBox.Show("تريد Hai يسمعك من تگول «هاي هاي»، ويشتغل وحده من تفتح الحاسبة؟\n\nيبقى المايك شغال طول ما الحاسبة مفتوحة ومو مقفولة. الصوت يتحلل داخل حاسبتك بس، وما ينخزن ولا ينرسل.\n\nتگدر تغيّرها بأي وقت بكليك يمين على الوجه.", "Hai",
+                MessageBoxButton.YesNo, MessageBoxImage.None, MessageBoxResult.No, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign) == MessageBoxResult.Yes;
+            Settings.Startup = yes;
+            Settings.Wake = yes;
+        }
+        wake = Settings.Wake == true;
+        Say(wake ? "جاهز. گول «هاي هاي»" : "جاهز. اضغط الوجه أو Ctrl+Alt+H");
+        if (wake && !locked) Go(Waiting);
+    }
+
+    void SetWake(bool on)
+    {
+        Settings.Wake = wake = on;
+        if (engine == null || state == Listening) return;
+        Go(on ? Waiting : Off);
+        Say(on ? "گول «هاي هاي»" : "");
+    }
+
     void Toggle()
     {
+        if (engine == null || locked) return;
+        if (state == Listening) { Go(wake ? Waiting : Off); Say(""); }
+        else { Go(Listening); Say("أسمعك…"); }
+    }
+
+    /// Main thread only. One thread listens from Off until Off again.
+    void Go(int to)
+    {
         if (engine == null) return;
-        if (listening) { listening = false; Paint(false); Say(""); return; }
-        listening = true; Paint(true); Say("أسمعك…");
+        bool start = state == Off && to != Off;
+        since = Environment.TickCount;
+        state = to;
+        Paint(to == Listening);
+        if (to == Off) session++;
+        if (!start) return;
         int mine = ++session;
         new Thread(() => Listen(mine)) { IsBackground = true }.Start();
     }
-
-    bool On(int mine) { return listening && mine == session; }
+    void Later(int mine, int to, string words) { Dispatcher.Invoke(new Action(() => { if (mine == session) { Go(to); Say(words); } })); }
 
     void Listen(int mine)
     {
-        string last = "";
-        try
+        while (mine == session)
         {
-            var until = DateTime.UtcNow.AddMinutes(1);
-            while (On(mine) && DateTime.UtcNow < until)
+            try { using (var mic = new Microphone()) while (mine == session) Next(mine, mic); }
+            catch (Exception e)
             {
-                var sentence = new Sentence();
-                using (var mic = new Microphone())
-                    while (On(mine) && !sentence.Add(mic.Read())) if (!sentence.Spoke && DateTime.UtcNow > until) break;
-                if (!On(mine) || !sentence.Spoke) continue;
-                var said = engine.Hear(sentence.Wav());
-                if (!On(mine)) return;
-                var order = Words.Understand(said, apps);
-                if (order == null) { Say((said == "" ? "" : "ما أعرف: «" + (said.Length > 60 ? said.Substring(0, 60) + "…" : said) + "»\n") + "أسمعك…"); continue; }
-                if (order.Do == "stop") break;
-                Say((Pc.Do(order) ?? "ما گدرت. إذا البرنامج شغال كمسؤول، الويندوز يمنعني") + "\nأسمعك…");
-                until = DateTime.UtcNow.AddMinutes(1);
+                Program.Log(e.ToString());
+                if (state == Listening) Later(mine, wake ? Waiting : Off, e is IOException ? "ما گدرت أفتح المايك" : "صار خطأ، جرّب مرة ثانية");
+                Thread.Sleep(3000); // while waiting for the wake words, an unplugged microphone may come back
             }
         }
-        catch (Exception e) { Program.Log(e.ToString()); last = e is IOException ? "ما گدرت أفتح المايك" : "صار خطأ، جرّب مرة ثانية"; }
+    }
+
+    void Next(int mine, Microphone mic)
+    {
+        var sentence = new Sentence();
+        while (!sentence.Add(mic.Read()))
+        {
+            if (mine != session) return;
+            if (!sentence.Spoke && state == Listening && Environment.TickCount - since > 60000) { Later(mine, wake ? Waiting : Off, ""); return; }
+        }
+        var said = engine.Hear(sentence.Wav());
         if (mine != session) return;
-        listening = false;
-        Dispatcher.BeginInvoke(new Action(() => Paint(false)));
-        Say(last);
+        if (state == Waiting)
+        {
+            said = Words.AfterWake(said);
+            if (said == null) return;
+            Later(mine, Listening, said == "" ? "نعم؟" : "أسمعك…");
+            if (said == "") return;
+        }
+        else said = Words.AfterWake(said) ?? said;
+        if (said == "") return;
+        var order = Words.Understand(said, apps);
+        if (order == null) { Say("ما أعرف: «" + (said.Length > 60 ? said.Substring(0, 60) + "…" : said) + "»\nأسمعك…"); return; }
+        if (order.Do == "off") { Later(mine, Off, "سديت المايك. اضغط الوجه من تحتاجني"); return; }
+        if (order.Do == "stop") { Later(mine, wake ? Waiting : Off, ""); return; }
+        Say((Pc.Do(order) ?? "ما گدرت. إذا البرنامج شغال كمسؤول، الويندوز يمنعني") + "\nأسمعك…");
+        since = Environment.TickCount;
+    }
+}
+
+static class Settings
+{
+    static readonly string file = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wake.txt");
+    /// Null until the user was asked.
+    public static bool? Wake
+    {
+        get { return File.Exists(file) ? File.ReadAllText(file).Trim() == "on" : (bool?)null; }
+        set { File.WriteAllText(file, value == true ? "on" : "off"); }
+    }
+
+    const string run = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    public static bool Startup
+    {
+        get { using (var k = Registry.CurrentUser.OpenSubKey(run)) return k != null && k.GetValue("Hai") != null; }
+        set
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(run))
+                if (value) k.SetValue("Hai", "\"" + System.Reflection.Assembly.GetExecutingAssembly().Location + "\""); else k.DeleteValue("Hai", false);
+        }
     }
 }
 
@@ -499,8 +616,8 @@ static class Program
             var apps = Pc.Apps();
             using (var engine = new Engine(folder)) foreach (var f in args.Skip(1))
             {
-                var clock = Stopwatch.StartNew(); var said = engine.Hear(File.ReadAllBytes(f)); var o = Words.Understand(said, apps);
-                Print(said + " -> " + (o == null ? "-" : o.Do + " " + o.Text) + " (" + clock.ElapsedMilliseconds + " ms)");
+                var clock = Stopwatch.StartNew(); var said = engine.Hear(File.ReadAllBytes(f)); var rest = Words.AfterWake(said); var o = Words.Understand(rest ?? said, apps);
+                Print((rest == null ? "" : "[wake] ") + said + " -> " + (o == null ? "-" : o.Do + " " + o.Text) + " (" + clock.ElapsedMilliseconds + " ms)");
             }
             return 0;
         }
