@@ -28,4 +28,4 @@ irm https://raw.githubusercontent.com/h0771/hai-windows/main/install.ps1 | iex
 
 للتعديل: افتح المجلد بـ Claude Code واستعمل `/hai-windows`.
 
-الرخصة: MIT. محرك الكلام [whisper.cpp](https://github.com/ggml-org/whisper.cpp) ونموذج Whisper من OpenAI، وينزلون من مصادرهم.
+الرخصة: [PolyForm Noncommercial 1.0.0](LICENSE). تگدر تستعمله وتعدّله وتنشره مجاناً لغير الأغراض التجارية، وممنوع بيعه أو استعماله تجارياً. محرك الكلام [whisper.cpp](https://github.com/ggml-org/whisper.cpp) ونموذج Whisper من OpenAI ينزلون من مصادرهم، ولهم رخصهم.
