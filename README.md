@@ -4,14 +4,13 @@
 
 ## التثبيت
 
-يحتاج Windows 10 أو 11 (64-bit) و[GitHub CLI](https://cli.github.com) مسجّل دخول بحساب يگدر يشوف هذا المستودع. بـ PowerShell:
+يحتاج Windows 10 أو 11 (64-bit). افتح PowerShell والصق هذا السطر:
 
 ```powershell
-gh repo clone h0771/hai-windows "$HOME\Hai"
-powershell -ExecutionPolicy Bypass -File "$HOME\Hai\install.ps1"
+irm https://raw.githubusercontent.com/h0771/hai-windows/main/install.ps1 | iex
 ```
 
-ينزّل محرك الكلام مرة وحدة (حوالي 200 ميگابايت) ويحط Hai على سطح المكتب. للتحديث: `git -C "$HOME\Hai" pull` وبعدها نفس السطر الثاني. للحذف: سد Hai وامسح المجلد والاختصار، بعد ما تطفي «اشتغل ويا الويندوز» من القائمة.
+ينزّل محرك الكلام مرة وحدة (حوالي 200 ميگابايت)، ويثبّت Hai بمجلد `Hai` داخل مجلد المستخدم، ويحط اختصار على سطح المكتب. ما يحتاج صلاحيات مسؤول. للتحديث: أعد نفس السطر. للحذف: سد Hai وامسح المجلد والاختصار، بعد ما تطفي «اشتغل ويا الويندوز» من القائمة.
 
 ## الاستعمال
 
@@ -28,3 +27,5 @@ powershell -ExecutionPolicy Bypass -File "$HOME\Hai\install.ps1"
 ما يحذف، ولا يرسل، ولا يطفي الحاسبة. وما يگدر يتحكم ببرنامج شغال كمسؤول.
 
 للتعديل: افتح المجلد بـ Claude Code واستعمل `/hai-windows`.
+
+الرخصة: MIT. محرك الكلام [whisper.cpp](https://github.com/ggml-org/whisper.cpp) ونموذج Whisper من OpenAI، وينزلون من مصادرهم.

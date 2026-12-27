@@ -3,6 +3,19 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # the progress bar makes Windows PowerShell downloads very slow
 [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'Hai needs 64-bit Windows.' }
+if (-not $PSScriptRoot) {
+    # started from the web with "irm ... | iex": fetch the files first, then run the copy on disk
+    $to = Join-Path $HOME 'Hai'
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ('hai-' + [guid]::NewGuid())
+    New-Item -ItemType Directory $tmp | Out-Null
+    Invoke-WebRequest -UseBasicParsing 'https://github.com/h0771/hai-windows/archive/refs/heads/main.zip' -OutFile "$tmp\hai.zip"
+    Expand-Archive "$tmp\hai.zip" $tmp
+    New-Item -ItemType Directory -Force $to | Out-Null
+    Copy-Item -Recurse -Force "$tmp\hai-windows-main\*" $to
+    Remove-Item -Recurse -Force $tmp
+    powershell -NoProfile -ExecutionPolicy Bypass -File "$to\install.ps1"
+    return
+}
 $here = $PSScriptRoot
 $engine = Join-Path $here 'engine'
 New-Item -ItemType Directory -Force $engine | Out-Null
