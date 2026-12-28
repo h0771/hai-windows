@@ -27,29 +27,30 @@ class Order { public string Do; public string Text = ""; }
 /// What the words mean. No Windows calls here, so --test covers it.
 static class Words
 {
-    public const string Hint = "أوامر للحاسبة: هاي هاي، افتح كروم، سد البرنامج، صغّر، كبّر، بدّل النافذة، انزل، اصعد، ارجع، حدّث الصفحة، وقف الفيديو، شغل الفيديو، علّي الصوت، نصّي الصوت، اكتب شلونك.";
+    public const string Hint = "أوامر للحاسبة: هاي هاي، افتح كروم، سد البرنامج، صغّر، كبّر، بدّل النافذة، انزل، اصعد، ارجع، حدّث الصفحة، وقف الفيديو، شغل الفيديو، علّي الصوت، نصّي الصوت، اكتم الصوت، سد المايك، اكتب.";
 
     // nothing here deletes, sends, or turns the computer off
+    // "a/b c/d" means every a or b with every c or d
     static readonly Dictionary<string, string[]> orders = new Dictionary<string, string[]> {
-        { "close", new[] { "سد البرنامج", "سد النافذة", "سد التطبيق", "اغلق البرنامج", "اغلق النافذة" } },
-        { "minimize", new[] { "صغر", "صغر النافذة", "صغر البرنامج" } },
-        { "maximize", new[] { "كبر", "كبر النافذة", "كبر البرنامج" } },
-        { "switch", new[] { "بدل النافذة", "بدل البرنامج", "النافذة الثانية", "البرنامج الثاني" } },
-        { "desktop", new[] { "سطح المكتب", "الشاشة الرئيسية", "الرئيسية" } },
-        { "down", new[] { "انزل", "نزل", "انزل جوه" } },
-        { "up", new[] { "اصعد", "صعد", "اصعد فوك" } },
-        { "back", new[] { "ارجع", "رجوع", "الصفحة السابقة" } },
-        { "refresh", new[] { "حدث الصفحة", "تحديث الصفحة", "تحديث" } },
-        { "pause", new[] { "وقف الفيديو", "وقف الاغنية", "وقف المقطع" } },
-        { "play", new[] { "شغل الفيديو", "شغل الاغنية", "شغل المقطع", "شغل", "كمل الفيديو" } },
-        { "louder", new[] { "علي الصوت", "ارفع الصوت", "صعد الصوت" } },
-        { "quieter", new[] { "نصي الصوت", "نزل الصوت", "خفض الصوت" } },
-        { "mute", new[] { "اكتم الصوت", "سد الصوت", "طفي الصوت" } },
-        { "stop", new[] { "وقف", "كافي", "خلص" } },
-        { "off", new[] { "سد المايك", "طفي المايك", "لا تسمع", "لا تسمعني" } },
+        { "close", new[] { "سد/سكر/اغلق البرنامج/النافذة/التطبيق", "سدها", "سده", "سكرها", "اطلع من البرنامج/التطبيق/النافذة" } },
+        { "minimize", new[] { "صغر", "صغرها", "صغره", "صغر/نزل النافذة/البرنامج/التطبيق", "صغر الشاشة", "نزل النافذة/البرنامج جوه" } },
+        { "maximize", new[] { "كبر", "كبرها", "كبره", "كبر النافذة/البرنامج/التطبيق/الشاشة" } },
+        { "switch", new[] { "بدل/غير النافذة/البرنامج/التطبيق", "النافذة الثانية", "البرنامج الثاني", "روح للبرنامج الثاني", "روح للنافذة الثانية" } },
+        { "desktop", new[] { "سطح المكتب", "روح/ارجع/رجعني لسطح المكتب", "الشاشة الرئيسية", "الرئيسية", "روح للرئيسية" } },
+        { "down", new[] { "انزل/نزل", "انزل/نزل جوه/ليجوه/الصفحة", "انزل بالصفحة" } },
+        { "up", new[] { "اصعد/صعد", "اصعد/صعد فوك/ليفوك/الصفحة", "اصعد بالصفحة" } },
+        { "back", new[] { "ارجع/رجعني/رجوع", "ارجع/رجع/رجعني ليورة/وره", "الصفحة السابقة/القبلها", "ارجع/رجع/رجعني للصفحة السابقة/القبلها" } },
+        { "refresh", new[] { "حدث/تحديث الصفحة", "تحديث", "سوي تحديث/ريفريش", "ريفريش" } },
+        { "pause", new[] { "وقف الفيديو/الاغنية/المقطع/الموسيقى", "وقفه" } },
+        { "play", new[] { "شغل/كمل الفيديو/الاغنية/المقطع/الموسيقى", "شغل", "شغله", "كمله" } },
+        { "louder", new[] { "علي/ارفع/صعد/زيد الصوت", "علي/ارفع صوت الفيديو", "علي", "عليه" } },
+        { "quieter", new[] { "نصي/نزل/خفض/قلل الصوت", "نصي/نزل صوت الفيديو", "نصي", "نصيه" } },
+        { "mute", new[] { "اكتم/سد/طفي الصوت", "اكتمه", "بلا صوت" } },
+        { "stop", new[] { "وقف", "كافي/خلص/خلاص", "بس كافي/خلاص", "خلص/خلاص كافي" } },
+        { "off", new[] { "سد/طفي المايك", "لا تسمع/تسمعني" } },
     };
     // sound like the ones above and must not become them
-    static readonly string[] never = { "حذف", "احذف", "امسح", "ارسل", "دز", "اتصل", "نعم", "سد", "افتح", "اطفي الحاسبة", "طفي الحاسبة", "سد الحاسبة" };
+    static readonly string[] never = { "حذف", "احذف", "امسح", "ارسل", "دز", "اتصل", "نعم", "سد", "افتح", "اطفي الحاسبة", "طفي الحاسبة", "سد الحاسبة", "سد الباب", "سد الشباك", "اكتب", "نسيت", "نسيته", "اطلع من الغرفة", "اطلع من البيت" };
 
     // how people say an app -> part of its name in the Start menu; "|" separates alternatives
     static readonly Dictionary<string, string> known = new Dictionary<string, string> {
@@ -67,7 +68,13 @@ static class Words
         s = Regex.Replace(s.ToLowerInvariant(), "[\u064B-\u065F\u0670\u0640]", "");
         s = Regex.Replace(s, "[أإآ]", "ا").Replace('ة', 'ه').Replace('ى', 'ي').Replace('گ', 'ك').Replace('چ', 'ج');
         s = Regex.Replace(s, @"[^\p{L}\p{N}]+", " ").Trim();
-        return Regex.Replace(s, @"(^| )ال(?=\p{L}{3})", "$1");
+        s = Regex.Replace(s, @"(^| )[ال]ل(?=\p{L}{3})", "$1");
+        // letters the engine mixes up in Iraqi speech
+        const string from = "صطقثذضظ", to = "ستكتددد";
+        s = new string(s.Select(c => from.IndexOf(c) < 0 ? c : to[from.IndexOf(c)]).ToArray());
+        s = Regex.Replace(s, "(?<= )(?:هاي|هدا|هده) (?=.)", ""); // "this"
+        s = Regex.Replace(s, "^(?:(?:يله|هسه|عفيه|رجاء|عيني|بعد) )+|(?: (?:شويه|هسه|عفيه|رجاء|عيني|بعد))+$", "");
+        return Regex.Replace(s, "^ا?(فتح|شغل|سد|سكر|سغر|كبر|نزل|سعد|رجع|وكف|بدل|غير|كمل) ?لي(?= |$)", m => (m.Groups[1].Value == "فتح" ? "ا" : "") + m.Groups[1].Value);
     }
 
     /// Letters to change, add or drop.
@@ -84,6 +91,21 @@ static class Words
         return row[b.Length];
     }
     static bool Near(string heard, string want) { return Distance(heard, want) <= want.Length / 4; }
+
+    static readonly List<KeyValuePair<string, string>> ways = orders.SelectMany(o => o.Value.SelectMany(All).Select(w => new KeyValuePair<string, string>(o.Key, Key(w)))).ToList();
+    static IEnumerable<string> All(string pattern)
+    {
+        IEnumerable<string> all = new[] { "" };
+        foreach (var word in pattern.Split(' ')) all = all.SelectMany(start => word.Split('/').Select(w => (start + " " + w).Trim()));
+        return all;
+    }
+
+    /// The verb decides: "make this window smaller" is one word away from "close this window".
+    static bool SameVerb(string heard, string want)
+    {
+        string h = heard.Split(' ')[0], w = want.Split(' ')[0];
+        return Near(h, w) || (h.StartsWith(w) && h.Length <= w.Length + 2);
+    }
 
     static readonly Regex write = new Regex(@"^\s*[اأإ]?كتب(?:ي|لي)?(?:[\s:،,.]+(.*))?$", RegexOptions.Singleline);
 
@@ -103,7 +125,7 @@ static class Words
         }
         var key = Key(said);
         if (key == "") return null;
-        var open = Regex.Match(key, "^(?:افتح|افتحلي|شغل|شغللي) (.+)$");
+        var open = Regex.Match(key, "^(?:ا?فتح|شغل) (.+)$");
         if (open.Success)
         {
             var app = Find(open.Groups[1].Value, apps);
@@ -111,14 +133,17 @@ static class Words
         }
         string best = null; int least = int.MaxValue; int length = 0;
         foreach (var w in never) { int d = Distance(key, Key(w)); if (d < least) { least = d; best = null; length = Key(w).Length; } }
-        foreach (var o in orders) foreach (var w in o.Value) { int d = Distance(key, Key(w)); if (d < least) { least = d; best = o.Key; length = Key(w).Length; } }
-        return best != null && least <= length / 4 ? new Order { Do = best } : null;
+        foreach (var w in ways) { int d = Distance(key, w.Value); if (d < least && SameVerb(key, w.Value)) { least = d; best = w.Key; length = w.Value.Length; } }
+        if (best != null && least <= length / 4) return new Order { Do = best };
+        // the engine sometimes goes on after the command with others from the hint
+        var first = said.Split('،', ',')[0];
+        return first.Length < said.Trim().Length && Key(first).Contains(" ") ? Understand(first, apps) : null;
     }
 
     static App Find(string name, List<App> apps)
     {
         var usable = apps.Where(a => !Regex.IsMatch(a.Name, "uninstall|إزالة", RegexOptions.IgnoreCase)).ToList();
-        foreach (var k in known.Where(k => Near(name, k.Key)).OrderBy(k => Distance(name, k.Key)))
+        foreach (var k in known.Where(k => Near(name, Key(k.Key))).OrderBy(k => Distance(name, Key(k.Key))))
             foreach (var part in k.Value.Split('|'))
             {
                 var hit = usable.Where(a => a.Name.ToLowerInvariant().Contains(part)).OrderBy(a => a.Name.Length).FirstOrDefault();
@@ -133,6 +158,7 @@ static class Words
         var cases = new[] {
             "انزل.=down", "أصعد=up", "أرجع=back", "حديث الصفحه=refresh", "وقف الفيديو=pause", "شغل الفيديو=play", "وقف=stop", "سد المايك=off", "سد المايكروسوفت=", "سد البرنامج=close", "صغّر=minimize", "كبّر=maximize",
             "بدّل النافذة=switch", "علّي الصوت=louder", "نصّي الصوت=quieter", "افتح كروم=open:chrome", "افتح الكروم=open:chrome", "افتح الحاسبة=open:calc", "افتح steam=open:steam",
+            "صغرها=minimize", "صغر هاي النافذة=minimize", "كبر هاي النافذة=maximize", "سد هاي النافذة=close", "احذف الصفحة=", "سكر التطبيق=close", "رجعني للصفحة السابقة=back", "كمل المقطع=play", "سد لي النافذة=close", "وقف الفيديو، شغل الفيديو، علي=pause", "سد الباب، سد البرنامج=", "سدلي البرنامج=close", "افتحلي الكروم=open:chrome", "فتحلي الحاسبة=open:calc", "وكف الاغنية=pause", "اصعد شوية=up", "صد البرنامج=close", "بس خلاص=stop", "سد الشباك=", "اطلع من الغرفة=", "انزل من السيارة=", "اصعد للبيت=", "نسيت=", "امسح=",
             "اكتب شلونك اليوم؟=write:شلونك اليوم؟", "اكتب سطر\nثاني=write:سطر ثاني",
             "حذف=", "حدث=", "ارسل=", "احذف الملف=", "اطفي الحاسبة=", "سد الحاسبة=", "افتح=", "اكتب=", "شكرا للمشاهدة=", "=", "افتح برنامج ما موجود=",
         };
@@ -376,7 +402,7 @@ class Engine : IDisposable
         const string line = "----hai-voice-part";
         var body = new MemoryStream();
         Action<string> put = s => { var b = Encoding.UTF8.GetBytes(s); body.Write(b, 0, b.Length); };
-        foreach (var f in new[] { "language=ar", "temperature=0.0", "temperature_inc=0.0", "response_format=text", "prompt=" + Words.Hint })
+        foreach (var f in new[] { "language=ar", "temperature=0.0", "temperature_inc=0.4", "response_format=text", "prompt=" + Words.Hint })
             put("--" + line + "\r\nContent-Disposition: form-data; name=\"" + f.Split('=')[0] + "\"\r\n\r\n" + f.Substring(f.IndexOf('=') + 1) + "\r\n");
         put("--" + line + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n");
         body.Write(wav, 0, wav.Length);
@@ -616,7 +642,8 @@ static class Program
             var apps = Pc.Apps();
             using (var engine = new Engine(folder)) foreach (var f in args.Skip(1))
             {
-                var clock = Stopwatch.StartNew(); var said = engine.Hear(File.ReadAllBytes(f)); var rest = Words.AfterWake(said); var o = Words.Understand(rest ?? said, apps);
+                var clock = Stopwatch.StartNew(); string said;
+                try { said = engine.Hear(File.ReadAllBytes(f)); } catch (WebException e) { said = "error " + e.Status; } var rest = Words.AfterWake(said); var o = Words.Understand(rest ?? said, apps);
                 Print((rest == null ? "" : "[wake] ") + said + " -> " + (o == null ? "-" : o.Do + " " + o.Text) + " (" + clock.ElapsedMilliseconds + " ms)");
             }
             return 0;
