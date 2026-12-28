@@ -402,7 +402,7 @@ class Engine : IDisposable
         const string line = "----hai-voice-part";
         var body = new MemoryStream();
         Action<string> put = s => { var b = Encoding.UTF8.GetBytes(s); body.Write(b, 0, b.Length); };
-        foreach (var f in new[] { "language=ar", "temperature=0.0", "temperature_inc=0.4", "response_format=text", "prompt=" + Words.Hint })
+        foreach (var f in new[] { "language=ar", "temperature=0.0", "temperature_inc=1.0", "response_format=text", "prompt=" + Words.Hint })
             put("--" + line + "\r\nContent-Disposition: form-data; name=\"" + f.Split('=')[0] + "\"\r\n\r\n" + f.Substring(f.IndexOf('=') + 1) + "\r\n");
         put("--" + line + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n");
         body.Write(wav, 0, wav.Length);
