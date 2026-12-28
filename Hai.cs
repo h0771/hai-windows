@@ -135,9 +135,9 @@ static class Words
         foreach (var w in never) { int d = Distance(key, Key(w)); if (d < least) { least = d; best = null; length = Key(w).Length; } }
         foreach (var w in ways) { int d = Distance(key, w.Value); if (d < least && SameVerb(key, w.Value)) { least = d; best = w.Key; length = w.Value.Length; } }
         if (best != null && least <= length / 4) return new Order { Do = best };
-        // the engine sometimes goes on after the command with others from the hint
-        var first = said.Split('،', ',')[0];
-        return first.Length < said.Trim().Length && Key(first).Contains(" ") ? Understand(first, apps) : null;
+        // one extra bit after the command is a slip; a longer list is the engine reading out the hint, which it does on noise
+        var parts = said.Split('،', ',');
+        return parts.Length == 2 && Key(parts[0]).Contains(" ") ? Understand(parts[0], apps) : null;
     }
 
     static App Find(string name, List<App> apps)
@@ -158,7 +158,7 @@ static class Words
         var cases = new[] {
             "انزل.=down", "أصعد=up", "أرجع=back", "حديث الصفحه=refresh", "وقف الفيديو=pause", "شغل الفيديو=play", "وقف=stop", "سد المايك=off", "سد المايكروسوفت=", "سد البرنامج=close", "صغّر=minimize", "كبّر=maximize",
             "بدّل النافذة=switch", "علّي الصوت=louder", "نصّي الصوت=quieter", "افتح كروم=open:chrome", "افتح الكروم=open:chrome", "افتح الحاسبة=open:calc", "افتح steam=open:steam",
-            "صغرها=minimize", "صغر هاي النافذة=minimize", "كبر هاي النافذة=maximize", "سد هاي النافذة=close", "احذف الصفحة=", "سكر التطبيق=close", "رجعني للصفحة السابقة=back", "كمل المقطع=play", "سد لي النافذة=close", "وقف الفيديو، شغل الفيديو، علي=pause", "سد الباب، سد البرنامج=", "سدلي البرنامج=close", "افتحلي الكروم=open:chrome", "فتحلي الحاسبة=open:calc", "وكف الاغنية=pause", "اصعد شوية=up", "صد البرنامج=close", "بس خلاص=stop", "سد الشباك=", "اطلع من الغرفة=", "انزل من السيارة=", "اصعد للبيت=", "نسيت=", "امسح=",
+            "صغرها=minimize", "صغر هاي النافذة=minimize", "كبر هاي النافذة=maximize", "سد هاي النافذة=close", "احذف الصفحة=", "سكر التطبيق=close", "رجعني للصفحة السابقة=back", "كمل المقطع=play", "سد لي النافذة=close", "وقف الفيديو، شوي=pause", "شغل الفيديو، علّي الصوت، اكتب.=", "سد الباب، سد البرنامج=", "سدلي البرنامج=close", "افتحلي الكروم=open:chrome", "فتحلي الحاسبة=open:calc", "وكف الاغنية=pause", "اصعد شوية=up", "صد البرنامج=close", "بس خلاص=stop", "سد الشباك=", "اطلع من الغرفة=", "انزل من السيارة=", "اصعد للبيت=", "نسيت=", "امسح=",
             "اكتب شلونك اليوم؟=write:شلونك اليوم؟", "اكتب سطر\nثاني=write:سطر ثاني",
             "حذف=", "حدث=", "ارسل=", "احذف الملف=", "اطفي الحاسبة=", "سد الحاسبة=", "افتح=", "اكتب=", "شكرا للمشاهدة=", "=", "افتح برنامج ما موجود=",
         };
